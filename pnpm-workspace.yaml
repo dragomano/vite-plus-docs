@@ -8,7 +8,7 @@ minimumReleaseAgeExclude:
   - oxc-minify@0.138.0 || 0.146.0
   - '@voidzero-dev/vitepress-theme@5.0.4'
   - '@vue/*'
-  - vue@3.5.41
+  - vue@3.5.41 || 3.5.47
   - '@mermaid-js/parser@1.2.1'
   - mermaid@11.17.0
   - '@types/node@26.4.0 || 26.5.1 || 26.6.6 || 26.6.11'
