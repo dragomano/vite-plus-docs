@@ -372,8 +372,8 @@ vp run --dry-run -r build
 
 `--json` выводит JSON вместо текста — для скриптов и агентов:
 
-- `vp run --json` без задачи и других флагов выводит все пакеты и задачи рабочего пространства с разрешёнными `dependsOn` каждой задачи и ничего не запускает. См. [схему графа задач](https://github.com/voidzero-dev/vite-task/blob/cb1ea8d214b26a0f3ca2b2ef3b6bc471b18ffacb/crates/vt/schemas/task-graph.json).
-- `vp run --dry-run --json build` выводит план запуска: каждую задачу, которую он выполнил бы, задачи, которые она ожидает, команду каждого шага и то, попал бы ли каждый шаг в кэш. С задачей `--json` работает только вместе с `--dry-run`. См. [схему плана запуска](https://github.com/voidzero-dev/vite-task/blob/cb1ea8d214b26a0f3ca2b2ef3b6bc471b18ffacb/crates/vt/schemas/run-plan.json).
+- `vp run --json` без задачи и других флагов выводит все пакеты и задачи рабочего пространства с разрешёнными `dependsOn` каждой задачи и ничего не запускает. См. [схему графа задач](https://github.com/voidzero-dev/vite-task/blob/69ff9fcbde1bff9ec05b733dddcd86972cbc9eb9/crates/vt/schemas/task-graph.json).
+- `vp run --dry-run --json build` выводит план запуска: каждую задачу, которую он выполнил бы, задачи, которые она ожидает, команду каждого шага и то, попал бы ли каждый шаг в кэш. С задачей `--json` работает только вместе с `--dry-run`. См. [схему плана запуска](https://github.com/voidzero-dev/vite-task/blob/69ff9fcbde1bff9ec05b733dddcd86972cbc9eb9/crates/vt/schemas/run-plan.json).
 
 Добавьте `-v` или `-vv` для более подробного вывода:
 
@@ -381,6 +381,36 @@ vp run --dry-run -r build
 - `-vv` вместе с `--dry-run --json` добавляет `baseline.fingerprint` и `baseline.outputs` каждого шага: входные данные, записанные его кэшированным запуском, и выходные данные, которые восстановило бы попадание в кэш.
 
 Передавайте эти флаги до имени задачи. Всё, что указано после имени задачи, передаётся самой задаче.
+
+## Инспекция задач в DevTools {#inspect-tasks-in-devtools}
+
+[Vite DevTools](https://devtools.vite.dev/vite-task/) показывает граф задач, план запуска каждой задачи и причину каждого промаха кэша. План он строит командой `vp run --dry-run --json`, поэтому вам не нужен сервер разработки Vite.
+
+Установите пакеты DevTools в свой проект:
+
+```bash
+vp add -D @vitejs/devtools @vitejs/devtools-vite-task
+```
+
+Затем запустите DevTools:
+
+```bash
+vp exec vite-devtools
+```
+
+```
+⬢ Vite DevTools started at http://localhost:9999
+```
+
+Откройте URL и выберите **Vite Task** в доке DevTools.
+
+::: tip
+Добавьте [`@vitejs/devtools-oxc`](https://devtools.vite.dev/oxc/), чтобы видеть результаты `vp lint` и `vp fmt` в тех же DevTools.
+:::
+
+::: info
+Устанавливайте пакеты как зависимости вашего проекта. DevTools загружает интеграции из `node_modules` проекта и запускает локальный `vp` проекта, поэтому `vp dlx` не сможет найти `@vitejs/devtools-vite-task`. Используйте одну и ту же версию для всех пакетов `@vitejs/devtools*`.
+:::
 
 ## Параллелизм {#concurrency}
 
