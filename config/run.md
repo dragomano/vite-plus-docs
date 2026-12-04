@@ -38,7 +38,7 @@ export default defineConfig({
 
 ## `run.cache`
 
-- **Тип:** `boolean | { scripts?: boolean, tasks?: boolean }`
+- **Тип:** `boolean | { scripts?: boolean, tasks?: boolean, remote?: { url?: string, headers?: Record<string, string | undefined> } }`
 - **По умолчанию:** `{ scripts: false, tasks: true }`
 
 Управляет тем, кэшируются ли результаты задач и воспроизводятся ли они при последующих запусках.
@@ -49,6 +49,9 @@ export default defineConfig({
     cache: {
       scripts: true, // Кэшировать сценарии из package.json (по умолчанию: false)
       tasks: true, // Кэшировать определения задач (по умолчанию: true)
+      remote: {
+        url: 'https://cache.example.com/projects/my-app',
+      },
     },
   },
 });
@@ -59,6 +62,64 @@ export default defineConfig({
 ::: warning
 Этот параметр можно задавать только в корневом файле `vite.config.ts` рабочего пространства. Указание его в конфигурации отдельного пакета приведёт к ошибке.
 :::
+
+### `run.cache.remote`
+
+- **Тип:** `{ url?: string, headers?: Record<string, string | undefined> }`
+
+::: warning Экспериментальная функция
+Удалённое кэширование — экспериментальная функция, которая сейчас предназначена для обмена результатами задач между запусками CI (обмен с машинами разработчиков пока не поддерживается). Параметры конфигурации, поведение среды выполнения и HTTP API могут измениться.
+:::
+
+Настраивает [удалённое кэширование](/guide/remote-caching), чтобы `vp run` мог обмениваться кэшированными результатами задач между запусками CI.
+
+Когда настроена удалённая конечная точка (через `run.cache.remote.url` или `VP_REMOTE_CACHE_URL`), `vp run` по умолчанию работает в режиме `read` (скачивает попадания в кэш, ничего не отправляя). Включите отправку в доверенном CI с помощью `VP_REMOTE_CACHE=read-write` или `--remote-cache read-write`, либо отключите удалённое кэширование режимом `off`. Ошибки удалённого кэша не являются фатальными; подробности можно посмотреть с помощью `vp run --last-details`.
+
+```ts [vite.config.ts]
+export default defineConfig({
+  run: {
+    cache: {
+      remote: {
+        url: 'https://cache.example.com/projects/my-app',
+        headers: {
+          'CF-Access-Client-Id': process.env.CF_ACCESS_CLIENT_ID,
+          'CF-Access-Client-Secret': process.env.CF_ACCESS_CLIENT_SECRET,
+        },
+      },
+    },
+  },
+});
+```
+
+### `run.cache.remote.url`
+
+- **Тип:** `string`
+
+HTTP- или HTTPS-конечная точка пространства имён удалённого кэша (например, `https://cache.example.com/projects/my-app`).
+
+Необязательна, если в окружении задана `VP_REMOTE_CACHE_URL`. Если заданы обе, `VP_REMOTE_CACHE_URL` переопределяет `run.cache.remote.url`.
+
+### `run.cache.remote.headers`
+
+- **Тип:** `Record<string, string | undefined>`
+
+Дополнительные HTTP-заголовки, которые отправляются при всех запросах удалённого кэша (и при чтении, и при отправке). Записи со значением `undefined` опускаются, а пустые строки (`''`) сохраняются.
+
+Никогда не вставляйте секреты в `vite.config.ts` в открытом виде. Для учётных данных либо передавайте переменные окружения `VP_REMOTE_CACHE_HEADER_<NAME>` напрямую, либо читайте `process.env` в `vite.config.ts` (незаданные переменные равны `undefined` и опускаются автоматически):
+
+```ts [vite.config.ts]
+headers: {
+  'CF-Access-Client-Id': process.env.CF_ACCESS_CLIENT_ID,
+  'CF-Access-Client-Secret': process.env.CF_ACCESS_CLIENT_SECRET,
+  Authorization: process.env.REMOTE_CACHE_TOKEN
+    ? `Bearer ${process.env.REMOTE_CACHE_TOKEN}`
+    : undefined,
+}
+```
+
+Заголовки также можно задать или переопределить через переменные окружения `VP_REMOTE_CACHE_HEADER_<NAME>`, где подчёркивания заменяются на дефисы (например, `VP_REMOTE_CACHE_HEADER_CF_ACCESS_CLIENT_ID` отправляет `CF-Access-Client-Id`). Переменные окружения переопределяют совпадающие записи в `run.cache.remote.headers`.
+
+Задание заголовка `Authorization` отключает автоматическую аутентификацию GitHub Actions OIDC. Задание заголовков, связанных с транспортом и формированием сообщения (например, `Host`, `Content-Type`, `Content-Length` или `Transfer-Encoding`), приводит к ошибке конфигурации, поскольку ими управляет HTTP-клиент.
 
 ## `run.tasks`
 
@@ -164,12 +225,12 @@ tasks: {
 
 ### `cache`
 
-- **Тип:** `boolean | { env?: string[], untrackedEnv?: string[], input?: Array<...>, output?: Array<...> }`
+- **Тип:** `boolean | { env?: string[], untrackedEnv?: string[], input?: Array<...>, output?: Array<...>, remote?: boolean }`
 - **По умолчанию:** `true`
 
 Определяет, следует ли кэшировать задачу и как именно это делать. Кэширование выполняется с настройками по умолчанию, если `cache` опущен, равен `true` или является пустым объектом `{}`.
 
-Используйте объектную форму, чтобы настроить кэширование задачи с помощью [`cache.env`](#cache-env), [`cache.untrackedEnv`](#cache-untrackedenv), [`cache.input`](#cache-input) и [`cache.output`](#cache-output):
+Используйте объектную форму, чтобы настроить кэширование задачи с помощью [`cache.env`](#cache-env), [`cache.untrackedEnv`](#cache-untrackedenv), [`cache.input`](#cache-input), [`cache.output`](#cache-output) и [`cache.remote`](#cache-remote):
 
 ```ts [vite.config.ts]
 tasks: {
@@ -243,14 +304,9 @@ tasks: {
 
 Не добавляйте переменную в `untrackedEnv`, если её значение влияет на результат выполнения задачи. Если инструмент отчётности о кэше отслеживает переменную через [автоматическое отслеживание](/guide/automatic-data-tracking#cooperative-tracking), не добавляйте её ни в `env`, ни в `untrackedEnv`.
 
-Vite Task по умолчанию включает неотслеживаемые шаблоны для системных переменных и распространённых инструментов. Например:
+Системные переменные окружения, переменные инструментов и `VP_*` по умолчанию передаются без отслеживания. Полный список см. в [`DEFAULT_UNTRACKED_ENV`](https://github.com/voidzero-dev/vite-task/blob/69ff9fcbde1bff9ec05b733dddcd86972cbc9eb9/crates/vt_graph/src/config/mod.rs#L469) и [`vp_untracked_env_vars`](https://github.com/voidzero-dev/vite-plus/blob/main/packages/cli/binding/src/cli/mod.rs#L270).
 
-- **Системные:** `HOME`, `USER`, `PATH`, `SHELL`, `LANG`, `TZ`, `TMP`, `TEMP`
-- **Node.js и менеджеры пакетов:** `NODE_OPTIONS`, `NPM_CONFIG_STORE_DIR`, `PNPM_HOME`
-- **CI:** `CI`, `VERCEL_*`, `NEXT_*`, `GITHUB_*`, `RUNNER_*`, `ACTIONS_ID_TOKEN_REQUEST_URL`
-- **Windows:** `APPDATA`, `LOCALAPPDATA`, `SYSTEMROOT`, `USERPROFILE`
-- **Инструменты разработки:** `VSCODE_*`, `JB_IDE_*`, `DOCKER_*`, `BUILDKIT_*`, `COMPOSE_*`, `PLAYWRIGHT_*`
-- **Токены:** `*_TOKEN`, включая `ACTIONS_ID_TOKEN_REQUEST_TOKEN`
+По умолчанию в список не входят переменные платформы, контейнеров и учётных данных, например `GITHUB_*`, `VERCEL_*`, `NEXT_*`, `DOCKER_*` или `*_TOKEN`. Добавьте каждую переменную, которую читает задача, в `env`, если её значение влияет на результат задачи, или в `untrackedEnv`, если оно не влияет.
 
 Переменные, связанные с цветами, такие как `FORCE_COLOR`, `NO_COLOR`, `COLORTERM`, `TERM` и `TERM_PROGRAM`, требуют явной записи в `env` или `untrackedEnv`. Если `FORCE_COLOR` отсутствует в обоих списках, Vite Task устанавливает `FORCE_COLOR=1`, чтобы кэшированные логи сохраняли цветовое оформление. При отображении цвета автоматически удаляются, если терминал не поддерживает их вывод.
 
@@ -392,6 +448,26 @@ tasks: {
 ```
 
 В отличие от `cache: false`, `output: []` по-прежнему позволяет Vite Task вычислять отпечаток задачи. При попадании в кэш Vite Task пропускает выполнение команды и воспроизводит её вывод в терминале. Используйте это для локальных кэшей, когда выходные файлы задачи уже существуют и не требуют восстановления.
+
+### `cache.remote`
+
+- **Тип:** `boolean`
+- **По умолчанию:** `true`
+
+Определяет, участвует ли эта задача в экспериментальном [удалённом кэшировании](/guide/remote-caching), когда удалённый кэш настроен.
+
+Задайте `remote: false`, чтобы задача оставалась кэшируемой локально, но не читала и не записывала удалённый кэш:
+
+```ts [vite.config.ts]
+tasks: {
+  'local-setup': {
+    command: 'node scripts/local-setup.mjs',
+    cache: {
+      remote: false,
+    },
+  },
+}
+```
 
 ### `cwd`
 

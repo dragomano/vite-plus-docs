@@ -56,6 +56,7 @@ const guideSidebar = [
         link: '/guide/cache',
         items: [
           { text: 'Автоматическое отслеживание данных', link: '/guide/automatic-data-tracking' },
+          { text: 'Удалённое кэширование', link: '/guide/remote-caching' },
           { text: 'Кэш GitHub Actions', link: '/guide/github-actions-cache' },
         ],
       },
