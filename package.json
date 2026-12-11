@@ -9,7 +9,7 @@
     "update-trusted-stack-stats": "node .vitepress/theme/data/fetch-trusted-stack-stats.ts"
   },
   "dependencies": {
-    "@iconify/vue": "^5.0.5",
+    "@iconify/vue": "^5.0.6",
     "mermaid": "^12.4.1",
     "reka-ui": "^2.12.0",
     "vitepress-plugin-group-icons": "^1.8.2",
@@ -17,9 +17,9 @@
     "vue": "^3.5.47"
   },
   "devDependencies": {
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "@voidzero-dev/vitepress-theme": "5.1.1",
-    "oxc-minify": "^0.161.0",
+    "oxc-minify": "^0.162.0",
     "tailwindcss": "^4.3.5",
     "vitepress": "2.0.0-alpha.21"
   },
