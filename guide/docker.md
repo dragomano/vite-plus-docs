@@ -16,12 +16,12 @@ ghcr.io/voidzero-dev/vite-plus
 
 Теги соответствуют версиям `vp`:
 
-| Тег                                                     | Значение            |
-| ------------------------------------------------------- | ------------------- |
-| `ghcr.io/voidzero-dev/vite-plus:latest`                 | Последний релиз     |
-| `ghcr.io/voidzero-dev/vite-plus:<major>`                | Последняя мажорная  |
-| `ghcr.io/voidzero-dev/vite-plus:<major>.<minor>`        | Последняя минорная  |
-| `ghcr.io/voidzero-dev/vite-plus:<major>.<minor>.<patch>`| Точная версия       |
+| Тег                                                      | Значение           |
+| -------------------------------------------------------- | ------------------ |
+| `ghcr.io/voidzero-dev/vite-plus:latest`                  | Последний релиз    |
+| `ghcr.io/voidzero-dev/vite-plus:<major>`                 | Последняя мажорная |
+| `ghcr.io/voidzero-dev/vite-plus:<major>.<minor>`         | Последняя минорная |
+| `ghcr.io/voidzero-dev/vite-plus:<major>.<minor>.<patch>` | Точная версия      |
 
 В примерах используется `:latest` для отслеживания самого свежего релиза; при необходимости воспроизводимых сборок фиксируйте конкретный тег или digest. Образ публикуется для платформ `linux/amd64` и `linux/arm64` и по умолчанию запускается от непривилегированного пользователя. Этот пользователь может выполнять `sudo` без ввода пароля, поэтому этапы сборки или CI, требующие прав root (например, установка дополнительных пакетов через `apt` или выполнение `playwright install --with-deps`), работают без смены пользователя образа.
 
@@ -63,8 +63,17 @@ FROM debian:bookworm-slim AS runtime
 WORKDIR /app
 ENV NODE_ENV=production
 
+# Official Node.js Linux builds started loading libatomic.so.1 in 25.0.0
+# (nodejs/node#60790), and Debian slim images do not include it. The step is
+# harmless for Node.js 24 and older.
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends libatomic1 \
+  && rm -rf /var/lib/apt/lists/*
+
 # The exact Node.js from .node-version (official, signature-verified build).
 COPY --from=build /tmp/node /usr/local/bin/node
+# Fail the build if this image cannot start Node.js (a missing shared library).
+RUN node --version
 
 COPY --from=build /app/dist ./dist
 COPY --from=deps /app/node_modules ./node_modules
@@ -82,7 +91,25 @@ CMD ["node", "dist/server.js"]
 :::
 
 ::: tip Ещё меньше размер
-Для минимального runtime без shell и с минимальной поверхностью CVE замените базовый образ runtime на distroless (`gcr.io/distroless/cc`) и используйте `ENTRYPOINT` в векторной форме. Он основан на glibc, поэтому скопированный бинарник Node.js остаётся совместимым.
+Для runtime без оболочки и с минимальным числом CVE используйте distroless (`gcr.io/distroless/cc-debian13`) как базовый образ runtime. Он основан на glibc, поэтому скопированный бинарник Node.js остаётся совместимым. В нём нет ни оболочки, ни менеджера пакетов, поэтому шаг `apt-get` там выполнить нельзя. Замените начало runtime-этапа — от строки `FROM` до проверки `node --version` — строками ниже, а остальную часть этапа оставьте без изменений:
+
+```dockerfile [Dockerfile]
+FROM gcr.io/distroless/cc-debian13 AS runtime
+WORKDIR /app
+ENV NODE_ENV=production
+
+# distroless has no apt-get, so take libatomic.so.1 from the build stage.
+# The wildcard matches the x86_64 or aarch64 library directory.
+COPY --from=build /usr/lib/*-linux-gnu/libatomic.so.1 /usr/lib/
+
+# The exact Node.js from .node-version (official, signature-verified build).
+COPY --from=build /tmp/node /usr/local/bin/node
+# Exec form, because the image has no shell.
+RUN ["/usr/local/bin/node", "--version"]
+```
+
+Образ цепочки инструментов содержит `libatomic.so.1`, поэтому его может предоставить этап сборки. В `CMD` уже используется exec-форма, которая необходима для образа без оболочки.
+
 :::
 
 ## Продакшен: статический SPA / SSG {#production-static-spa-ssg}
@@ -168,4 +195,6 @@ docker run --rm -it -v "$PWD:/app" -w /app ghcr.io/voidzero-dev/vite-plus vp bui
 - **Непривилегированный пользователь**: образ запускается от пользователя `vp` без root-прав, поэтому исходники нужно копировать с `COPY --chown=vp:vp ...`, как показано выше. Без этого файлы будут принадлежать root, и `vp install` не сможет их изменять (ошибка доступа). Пользователь `vp` имеет право выполнять `sudo` без ввода пароля для редких действий, требующих прав суперпользователя (например, установки дополнительных пакетов через `apt` или выполнения `playwright install --with-deps`), поэтому вам редко потребуется переключаться на другого пользователя в образе. Этап выполнения в продакшене использует отдельный базовый образ без пользователя `vp`, поэтому это удобство не распространяется на ваш развёрнутый образ.
 - **Нативные модули**: образ содержит инструменты C/C++ (`build-essential`, `python3`), поэтому нативные зависимости, такие как `better-sqlite3`, собираются во время `vp install`.
 - **glibc**: образ основан на glibc, поэтому используется официальный, подписанный Node.js.
-- **Пользовательский базовый образ**: чтобы добавить `vp` в собственный базовый образ, используйте установщик: `curl -fsSL https://vite.plus | bash` (зафиксируйте версию через `VP_VERSION` для воспроизводимости).
+- **libatomic**: официальные сборки Node.js для Linux начали загружать `libatomic.so.1` в версии 25.0.0 ([BUILDING.md](https://github.com/nodejs/node/blob/v26.14.0/BUILDING.md#official-binary-platforms-and-toolchains), [nodejs/node#60790](https://github.com/nodejs/node/issues/60790)). На базовом образе без этой библиотеки `node` завершается с ошибкой `error while loading shared libraries: libatomic.so.1`. Образ цепочки инструментов содержит библиотеку, а runtime-этап устанавливает её. Node.js 24 и более старые версии её не загружают. Чтобы проверить, нужна ли библиотека вашей версии Node.js, удалите шаг: проверка `node --version` прервёт сборку, когда библиотека отсутствует.
+- **CA-сертификаты**: на базовом образе без пакета `ca-certificates`, например `debian:bookworm-slim`, `vp` проверяет HTTPS по встроенным в него корневым сертификатам Mozilla. См. раздел [TLS и CA-сертификаты](/guide/tls#images-without-ca-certificates).
+- **Пользовательский базовый образ**: чтобы добавить `vp` в собственный базовый образ, используйте установщик: `curl -fsSL https://vite.plus | bash` (зафиксируйте версию через `VP_VERSION` для воспроизводимости). Если в базовом образе нет `libatomic`, установите и её (`libatomic1` в Debian и Ubuntu, `libatomic` в Fedora и RHEL): установщик завершится и без неё, но Node.js 25 и более поздние версии не смогут запуститься.

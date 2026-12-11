@@ -180,7 +180,10 @@ const guideSidebar = [
   },
   {
     text: 'Справочник',
-    items: [{ text: 'Решение проблем', link: '/guide/troubleshooting' }],
+    items: [
+      { text: 'Решение проблем', link: '/guide/troubleshooting' },
+      { text: 'TLS и CA-сертификаты', link: '/guide/tls' },
+    ],
   },
 ];
 

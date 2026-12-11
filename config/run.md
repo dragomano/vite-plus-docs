@@ -2,6 +2,8 @@
 
 Вы можете настроить Vite Task через раздел `run` в файле `vite.config.ts`. Подробнее о запуске сценариев и задач с помощью Vite+ см. в документации по [`vp run`](/guide/run).
 
+`vp run` читает экспортируемые вами настройки `run`, включая настройки, возвращаемые асинхронной функцией конфигурации. Хуки плагинов Vite не могут добавлять или изменять задачи. Если задачи определяет плагин, перенесите их в `run.tasks`.
+
 <!-- prettier-ignore -->
 ```ts [vite.config.ts]
 import { defineConfig } from 'vite-plus';
@@ -58,6 +60,12 @@ export default defineConfig({
 ```
 
 Значение `cache: true` включает кэширование как задач, так и сценариев, а `cache: false` отключает оба вида кэширования.
+
+Кэшируемые сценарии из `package.json` используют настройки кэша по умолчанию. Сценарии не могут задать `cache.env` или `cache.untrackedEnv`, поэтому команда наследует только [переменные окружения, не отслеживаемые по умолчанию](#cache-untrackedenv). Инструменты, использующие [кооперативное отслеживание](/guide/automatic-data-tracking#cooperative-tracking), по-прежнему отслеживают те переменные, о которых сообщают. Например, кэшируемый сценарий `vp build` отслеживает `VITE_*` и `NODE_ENV`, поэтому его можно оставить в `package.json`. Если команда должна наследовать другие переменные напрямую, перенесите её из `package.json` в [задачу](#run-tasks) с явным `command`.
+
+::: warning
+Не кэшируйте сценарии из `package.json`, у которых есть побочные эффекты, например `publish` или `deploy`. При попадании в кэш Vite Task пропускает команду и воспроизводит её вывод в терминале. Запускайте такие сценарии через `vp run --no-cache <script>` или определите их как задачи с [`cache: false`](#cache).
+:::
 
 ::: warning
 Этот параметр можно задавать только в корневом файле `vite.config.ts` рабочего пространства. Указание его в конфигурации отдельного пакета приведёт к ошибке.
@@ -304,7 +312,7 @@ tasks: {
 
 Не добавляйте переменную в `untrackedEnv`, если её значение влияет на результат выполнения задачи. Если инструмент отчётности о кэше отслеживает переменную через [автоматическое отслеживание](/guide/automatic-data-tracking#cooperative-tracking), не добавляйте её ни в `env`, ни в `untrackedEnv`.
 
-Системные переменные окружения, переменные инструментов и `VP_*` по умолчанию передаются без отслеживания. Полный список см. в [`DEFAULT_UNTRACKED_ENV`](https://github.com/voidzero-dev/vite-task/blob/69ff9fcbde1bff9ec05b733dddcd86972cbc9eb9/crates/vt_graph/src/config/mod.rs#L469) и [`vp_untracked_env_vars`](https://github.com/voidzero-dev/vite-plus/blob/main/packages/cli/binding/src/cli/mod.rs#L270).
+Системные переменные окружения, переменные инструментов и `VP_*` по умолчанию передаются без отслеживания. Полный список см. в [`DEFAULT_UNTRACKED_ENV`](https://github.com/voidzero-dev/vite-task/blob/ddfa02ff8ea7eaf535b215db7f3e1b622201943f/crates/vt_graph/src/config/mod.rs#L473) и [`vp_untracked_env_vars`](https://github.com/voidzero-dev/vite-plus/blob/main/packages/cli/binding/src/cli/mod.rs#L270).
 
 По умолчанию в список не входят переменные платформы, контейнеров и учётных данных, например `GITHUB_*`, `VERCEL_*`, `NEXT_*`, `DOCKER_*` или `*_TOKEN`. Добавьте каждую переменную, которую читает задача, в `env`, если её значение влияет на результат задачи, или в `untrackedEnv`, если оно не влияет.
 

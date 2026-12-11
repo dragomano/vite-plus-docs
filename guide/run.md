@@ -59,6 +59,17 @@ Select a task (↑/↓, Enter to run, type to search):
 
 Если в проекте определён соответствующий сценарий или задача, запускайте их с помощью `vp run <name>`. Например, если в `package.json` определён сценарий `"dev": "astro dev"`, команда `vp run dev` запустит Astro, а `vp dev` проигнорирует этот сценарий и запустит Vite.
 
+## Передача аргументов {#passing-arguments}
+
+Параметры раннера указывайте **перед** именем задачи, а аргументы задачи — **после** него:
+
+```bash
+vp run --dry-run build    # Предпросмотр сборки без её выполнения
+vp run test --runInBand   # Передать --runInBand скрипту Jest выше
+```
+
+В отличие от [`vp create`](/guide/create#template-options), `vp run` не требует разделителя `--` после имени задачи. Если написать `vp run test -- --runInBand`, скрипт получит и `--`, и `--runInBand`.
+
 ## Кэширование {#caching}
 
 Сценарии из `package.json` по умолчанию не кэшируются. Используйте `--cache`, чтобы включить кэширование:
@@ -372,8 +383,8 @@ vp run --dry-run -r build
 
 `--json` выводит JSON вместо текста — для скриптов и агентов:
 
-- `vp run --json` без задачи и других флагов выводит все пакеты и задачи рабочего пространства с разрешёнными `dependsOn` каждой задачи и ничего не запускает. См. [схему графа задач](https://github.com/voidzero-dev/vite-task/blob/69ff9fcbde1bff9ec05b733dddcd86972cbc9eb9/crates/vt/schemas/task-graph.json).
-- `vp run --dry-run --json build` выводит план запуска: каждую задачу, которую он выполнил бы, задачи, которые она ожидает, команду каждого шага и то, попал бы ли каждый шаг в кэш. С задачей `--json` работает только вместе с `--dry-run`. См. [схему плана запуска](https://github.com/voidzero-dev/vite-task/blob/69ff9fcbde1bff9ec05b733dddcd86972cbc9eb9/crates/vt/schemas/run-plan.json).
+- `vp run --json` без задачи и других флагов выводит все пакеты и задачи рабочего пространства с разрешёнными `dependsOn` каждой задачи и ничего не запускает. См. [схему графа задач](https://github.com/voidzero-dev/vite-task/blob/ddfa02ff8ea7eaf535b215db7f3e1b622201943f/crates/vt/schemas/task-graph.json).
+- `vp run --dry-run --json build` выводит план запуска: каждую задачу, которую он выполнил бы, задачи, которые она ожидает, команду каждого шага и то, попал бы ли каждый шаг в кэш. С задачей `--json` работает только вместе с `--dry-run`. См. [схему плана запуска](https://github.com/voidzero-dev/vite-task/blob/ddfa02ff8ea7eaf535b215db7f3e1b622201943f/crates/vt/schemas/run-plan.json).
 
 Добавьте `-v` или `-vv` для более подробного вывода:
 
