@@ -12,6 +12,27 @@ import { migrationPrompt, upgradePrompt } from '../.vitepress/theme/data/migrati
 
 Используйте её, когда хотите взять существующий проект и перейти на настройки Vite+ по умолчанию, вместо того чтобы вручную настраивать каждый инструмент.
 
+## Чек-лист ручной миграции {#manual-migration-checklist}
+
+Выполните `vp migrate` до того, как добавите `vite-plus` в `package.json`. В проекте, который уже зависит от `vite-plus`, `vp migrate` только [обновляет](./migrate-rules.md#upgrade-vs-full-setup) и не переносит конфигурацию Oxlint или Oxfmt в `vite.config.ts`.
+
+Если вы переносите проект без `vp migrate`, выполните каждый пункт. [Правила миграции](./migrate-rules.md) описывают каждый шаг подробно.
+
+1. **Зависимости:** добавьте `vite-plus` в `devDependencies`. Удалите записи `oxlint`, `oxfmt` и `tsdown` из `devDependencies`, потому что Vite+ поставляет их, и замените их импорты, конфигурацию и сценарии, как описано ниже. Удалите `vitest`, если пакет [напрямую зависит от неё](./migrate-rules.md#when-vitest-is-directly-required).
+2. **Импорты:** в `vite.config.ts` импортируйте `defineConfig` из `vite-plus`. Замените импорты `vitest` на `vite-plus/test`, импорты `vitest/*` — на соответствующий экспорт `vite-plus/test*`, а импорты `tsdown` — на `vite-plus/pack`. Расширения `declare module 'vitest'` оставьте без изменений.
+3. **Конфигурация:** перенесите все правила, параметры и шаблоны исключений из `.oxlintrc.json` и `.oxfmtrc.json` в блоки `lint` и `fmt` файла `vite.config.ts`, а параметры из `tsdown.config.*` — в блок `pack` (см. [tsdown](#tsdown)). Затем удалите эти файлы. Vite+ не читает `.oxlintrc.json` и `.oxfmtrc.json`.
+4. **Проверка импортов:** включите правило линтинга Vite+, чтобы `vp lint` сообщал об оставшихся импортах `vitest`:
+
+   ```ts
+   lint: {
+     jsPlugins: [{ name: 'vite-plus', specifier: 'vite-plus/oxlint-plugin' }],
+     rules: { 'vite-plus/prefer-vite-plus-imports': 'error' },
+   },
+   ```
+
+5. **Сценарии:** замените `vite` на `vp dev`, `vite build` на `vp build`, `vite preview` на `vp preview`, `vitest` на `vp test`, `oxlint` на `vp lint`, `oxfmt` на `vp fmt` и `tsdown` на `vp pack`. Аргументы оставьте без изменений.
+6. **Проверка:** выполните `vp install`, `vp check` и `vp test`, затем `vp build` для приложений или `vp pack` для библиотек.
+
 ## Использование {#usage}
 
 ```bash
@@ -110,21 +131,21 @@ Vite+ 1.0 включает критические изменения из Vitest
 
 ### Без глобального CLI {#without-the-global-cli}
 
-Используйте существующую среду выполнения Node.js, которая соответствует `^22.18.0 || ^24.11.0 || >=26.0.0`. Запустите целевой мигратор через менеджер пакетов, не добавляя его предварительно в проект. Для выпуска `1.10.0`:
+Используйте существующую среду выполнения Node.js, которая соответствует `^22.18.0 || ^24.11.0 || >=26.0.0`. Запустите целевой мигратор через менеджер пакетов, не добавляя его предварительно в проект. Для выпуска `1.11.0`:
 
 ::: code-group
 
 ```bash [pnpm]
-pnpm dlx --package=vite-plus@1.10.0 vp migrate --no-interactive
+pnpm dlx --package=vite-plus@1.11.0 vp migrate --no-interactive
 ```
 
 ```bash [npm]
-npx --package=vite-plus@1.10.0 vp migrate --no-interactive
+npx --package=vite-plus@1.11.0 vp migrate --no-interactive
 ```
 
 :::
 
-Замените `1.10.0` на целевой выпуск. Для предварительной версии используйте версию из PR и перед командой `vp` передайте `--registry=https://registry-bridge.viteplus.dev` в `pnpm` или `npx`. Явно укажите версию в `--package`, чтобы запустить целевой мигратор, а не старый локальный CLI.
+Замените `1.11.0` на целевой выпуск. Для предварительной версии используйте версию из PR и перед командой `vp` передайте `--registry=https://registry-bridge.viteplus.dev` в `pnpm` или `npx`. Явно укажите версию в `--package`, чтобы запустить целевой мигратор, а не старый локальный CLI.
 
 После миграции завершите установку зависимостей и выполните проверку с обновлённым локальным CLI:
 
