@@ -4,27 +4,27 @@
       "id": "vite",
       "npmPackage": "vite",
       "githubRepo": "vitejs/vite",
-      "npmWeeklyDownloads": 311913774,
-      "githubStargazers": 84594,
-      "npmWeeklyDownloadsDisplay": "311m+",
-      "githubStarsDisplay": "84.6k"
+      "npmWeeklyDownloads": 320126999,
+      "githubStargazers": 84520,
+      "npmWeeklyDownloadsDisplay": "320m+",
+      "githubStarsDisplay": "84.5k"
     },
     {
       "id": "vitest",
       "npmPackage": "vitest",
       "githubRepo": "vitest-dev/vitest",
-      "npmWeeklyDownloads": 205754283,
-      "githubStargazers": 17734,
-      "npmWeeklyDownloadsDisplay": "205m+",
-      "githubStarsDisplay": "17.7k"
+      "npmWeeklyDownloads": 210143523,
+      "githubStargazers": 17620,
+      "npmWeeklyDownloadsDisplay": "210m+",
+      "githubStarsDisplay": "17.6k"
     },
     {
       "id": "oxc",
       "npmPackage": "oxlint",
       "githubRepo": "oxc-project/oxc",
-      "npmWeeklyDownloads": 59648738,
-      "githubStargazers": 23896,
-      "npmWeeklyDownloadsDisplay": "59m+",
+      "npmWeeklyDownloads": 61263451,
+      "githubStargazers": 23866,
+      "npmWeeklyDownloadsDisplay": "61m+",
       "githubStarsDisplay": "23.9k"
     }
   ]
