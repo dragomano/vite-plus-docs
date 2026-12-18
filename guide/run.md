@@ -383,8 +383,8 @@ vp run --dry-run -r build
 
 `--json` выводит JSON вместо текста — для скриптов и агентов:
 
-- `vp run --json` без задачи и других флагов выводит все пакеты и задачи рабочего пространства с разрешёнными `dependsOn` каждой задачи и ничего не запускает. См. [схему графа задач](https://github.com/voidzero-dev/vite-task/blob/ddfa02ff8ea7eaf535b215db7f3e1b622201943f/crates/vt/schemas/task-graph.json).
-- `vp run --dry-run --json build` выводит план запуска: каждую задачу, которую он выполнил бы, задачи, которые она ожидает, команду каждого шага и то, попал бы ли каждый шаг в кэш. С задачей `--json` работает только вместе с `--dry-run`. См. [схему плана запуска](https://github.com/voidzero-dev/vite-task/blob/ddfa02ff8ea7eaf535b215db7f3e1b622201943f/crates/vt/schemas/run-plan.json).
+- `vp run --json` без задачи и других флагов выводит все пакеты и задачи рабочего пространства с разрешёнными `dependsOn` каждой задачи и её `source`: `config` для задачи из `run.tasks` или `script` для сценария из `package.json`. Ничего не запускается. См. [схему графа задач](https://github.com/voidzero-dev/vite-task/blob/1411dfa45bea832a8b90e1677d76b5d3f90f7aa5/crates/vt/schemas/task-graph.json).
+- `vp run --dry-run --json build` выводит план запуска: каждую задачу, которую он выполнил бы, задачи, которые она ожидает, команду каждого шага и то, попал бы ли каждый шаг в кэш. С задачей `--json` работает только вместе с `--dry-run`. См. [схему плана запуска](https://github.com/voidzero-dev/vite-task/blob/1411dfa45bea832a8b90e1677d76b5d3f90f7aa5/crates/vt/schemas/run-plan.json).
 
 Добавьте `-v` или `-vv` для более подробного вывода:
 
@@ -450,6 +450,18 @@ vp run -r --parallel dev
 ```bash
 vp run -r --parallel --concurrency-limit 4 dev
 ```
+
+## Сбои {#failures}
+
+По умолчанию сбойная задача останавливает запуск: `vp run` завершает ещё выполняющиеся задачи и не запускает новые. Чтобы продолжить выполнение остальных задач, передайте `--no-bail`:
+
+```bash
+vp run -r --no-bail test
+```
+
+С `--no-bail` задачи, зависящие от сбойной задачи, не запускаются, успешно завершившиеся задачи кэшируются, а `vp run` всё равно завершается с ненулевым кодом, когда остальные задачи закончат.
+
+Чтобы продолжить выполнение после сбоев без флага, установите `VP_RUN_BAIL=false` или [`run.bail: false`](/config/run#run-bail) в корневом файле `vite.config.ts` рабочего пространства. Передайте `--bail`, чтобы снова останавливаться на первом сбое. Флаги имеют приоритет над `VP_RUN_BAIL`, а тот — над `run.bail`.
 
 ## Дополнительные аргументы {#additional-arguments}
 

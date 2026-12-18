@@ -38,6 +38,29 @@ export default defineConfig({
 Этот параметр можно задавать только в корневом файле `vite.config.ts` рабочего пространства. Указание его в конфигурации отдельного пакета приведёт к ошибке.
 :::
 
+## `run.bail`
+
+- **Тип:** `boolean`
+- **По умолчанию:** `true`
+
+Определяет, останавливает ли сбой задачи запуск. Когда параметр включён (по умолчанию), `vp run` завершает ещё выполняющиеся задачи и не запускает новые после сбоя.
+
+Установите его в `false`, чтобы продолжить выполнение остальных задач, как это делает [`vp run --no-bail`](/guide/run#failures). Задачи, зависящие от сбойной задачи, всё равно не запускаются, а запуск завершается с ненулевым кодом.
+
+```ts [vite.config.ts]
+export default defineConfig({
+  run: {
+    bail: false, // Продолжать выполнение остальных задач после сбоя
+  },
+});
+```
+
+`--bail`, `--no-bail` и переменная окружения `VP_RUN_BAIL` переопределяют этот параметр.
+
+::: warning
+Этот параметр можно задавать только в корневом файле `vite.config.ts` рабочего пространства. Указание его в конфигурации отдельного пакета приведёт к ошибке.
+:::
+
 ## `run.cache`
 
 - **Тип:** `boolean | { scripts?: boolean, tasks?: boolean, remote?: { url?: string, headers?: Record<string, string | undefined> } }`
@@ -312,7 +335,7 @@ tasks: {
 
 Не добавляйте переменную в `untrackedEnv`, если её значение влияет на результат выполнения задачи. Если инструмент отчётности о кэше отслеживает переменную через [автоматическое отслеживание](/guide/automatic-data-tracking#cooperative-tracking), не добавляйте её ни в `env`, ни в `untrackedEnv`.
 
-Системные переменные окружения, переменные инструментов и `VP_*` по умолчанию передаются без отслеживания. Полный список см. в [`DEFAULT_UNTRACKED_ENV`](https://github.com/voidzero-dev/vite-task/blob/ddfa02ff8ea7eaf535b215db7f3e1b622201943f/crates/vt_graph/src/config/mod.rs#L473) и [`vp_untracked_env_vars`](https://github.com/voidzero-dev/vite-plus/blob/main/packages/cli/binding/src/cli/mod.rs#L270).
+Системные переменные окружения, переменные инструментов и `VP_*` по умолчанию передаются без отслеживания. Полный список см. в [`DEFAULT_UNTRACKED_ENV`](https://github.com/voidzero-dev/vite-task/blob/1411dfa45bea832a8b90e1677d76b5d3f90f7aa5/crates/vt_graph/src/config/mod.rs#L472) и [`vp_untracked_env_vars`](https://github.com/voidzero-dev/vite-plus/blob/main/packages/cli/binding/src/cli/mod.rs#L270).
 
 По умолчанию в список не входят переменные платформы, контейнеров и учётных данных, например `GITHUB_*`, `VERCEL_*`, `NEXT_*`, `DOCKER_*` или `*_TOKEN`. Добавьте каждую переменную, которую читает задача, в `env`, если её значение влияет на результат задачи, или в `untrackedEnv`, если оно не влияет.
 
