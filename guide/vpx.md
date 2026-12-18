@@ -103,7 +103,7 @@ vpx --tsconfig tsconfig.scripts.json ./tools/gen.ts
 
 Бинарный файл `vpx` из пакета `vite-plus` запускает сценарии самостоятельно, поэтому `"seed": "vpx ./scripts/seed.ts"` работает в сценариях `package.json` без глобального CLI. Он запускает их на том Node.js, который его запустил, а внутри `vp run` и сценариев менеджера пакетов это версия проекта.
 
-### Использование Node.js напрямую {#using-nodejs-directly}
+### Использование Node.js напрямую {#using-node-js-directly}
 
 Чтобы запускать TypeScript через `node`, используйте `--import vite-plus/register`. Он регистрирует загрузчик TypeScript Vite+ до запуска вашего сценария:
 
@@ -225,7 +225,7 @@ JSX, зависящий от плагина компилятора, не под�
 - **версия Node.js**: `vpx` требует Node.js `^22.18.0 || ^24.11.0 || >=26.0.0`, тогда как tsx работает и на более старых выпусках.
 - **режим наблюдения**: `tsx watch` превращается в `vpx --watch`, который принимает параметры tsx watch (см. [Режим наблюдения](#watch-mode)). Он также перезапускает сценарий при изменении tsconfig и при создании файла, который искал неудачный импорт, — то, чего tsx watch не делает.
 - **eval, REPL и `--check`**: `vpx --eval`, REPL и `vpx --check` не преобразуют TypeScript.
-- **`node --import tsx`**: замените его на [`node --import vite-plus/register`](#using-nodejs-directly), в том числе в настройках инструментов и в `NODE_OPTIONS`.
+- **`node --import tsx`**: замените его на [`node --import vite-plus/register`](#using-node-js-directly), в том числе в настройках инструментов и в `NODE_OPTIONS`.
 - **другие загрузчики**: замените `--import tsx` на `--import vite-plus/register`. Регистрация двух загрузчиков TypeScript приводит к тому, что они конкурируют за одни и те же файлы.
 
 ### Переход с oxnode {#coming-from-oxnode}
