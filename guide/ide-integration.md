@@ -52,6 +52,12 @@ Vite+ поддерживает VS Code, Zed и семейство JetBrains IDE 
 
 При создании или миграции проекта Vite+ предложит выбрать, нужно ли записать конфигурацию редактора для Zed.
 
+Чтобы обновить старые настройки Vite+, выполните `vp migrate --editor zed` и выберите **Merge**. Если в `formatter` указан только Oxfmt или Oxfmt, а затем `source.fixAll.oxc`, Merge использует `code_actions_on_format`, чтобы один раз запустить Oxlint перед Oxfmt.
+
+Merge учитывает общепроектное `"source.fixAll.oxc": false` в `code_actions_on_format`, если язык явно не включает это действие. Когда действие отключено, Merge оставляет массив `formatter` без изменений, поэтому любое действие Oxlint в нём по-прежнему выполняется на прежнем месте.
+
+Merge сохраняет пользовательские последовательности форматирования. Если в вашей последовательности `source.fixAll.oxc` выполняется после Oxfmt, перенесите его перед Oxfmt, чтобы форматтер включал исправления.
+
 Вы также можете настроить конфигурацию Zed вручную:
 
 ```json [.zed/settings.json]
@@ -68,7 +74,7 @@ Vite+ поддерживает VS Code, Zed и семейство JetBrains IDE 
     "oxfmt": {
       "initialization_options": {
         "settings": {
-          "fmt.configPath": "./vite.config.ts",
+          "fmt.disableNestedConfig": true,
           "run": "onSave"
         }
       }
@@ -78,36 +84,38 @@ Vite+ поддерживает VS Code, Zed и семейство JetBrains IDE 
     "JavaScript": {
       "format_on_save": "on",
       "prettier": { "allowed": false },
-      "formatter": [
-        { "language_server": { "name": "oxfmt" } },
-        { "code_action": "source.fixAll.oxc" }
-      ]
+      "code_actions_on_format": { "source.fixAll.oxc": true },
+      "formatter": [{ "language_server": { "name": "oxfmt" } }]
     },
     "JSX": {
       "format_on_save": "on",
       "prettier": { "allowed": false },
+      "code_actions_on_format": { "source.fixAll.oxc": true },
       "formatter": [{ "language_server": { "name": "oxfmt" } }]
     },
     "TypeScript": {
       "format_on_save": "on",
       "prettier": { "allowed": false },
+      "code_actions_on_format": { "source.fixAll.oxc": true },
       "formatter": [{ "language_server": { "name": "oxfmt" } }]
     },
     "TSX": {
       "format_on_save": "on",
       "prettier": { "allowed": false },
+      "code_actions_on_format": { "source.fixAll.oxc": true },
       "formatter": [{ "language_server": { "name": "oxfmt" } }]
     },
     "Vue.js": {
       "format_on_save": "on",
       "prettier": { "allowed": false },
+      "code_actions_on_format": { "source.fixAll.oxc": true },
       "formatter": [{ "language_server": { "name": "oxfmt" } }]
     }
   }
 }
 ```
 
-Установка `oxfmt.fmt.configPath` в `./vite.config.ts` обеспечивает соответствие форматирования при сохранении блоку `fmt` в конфигурации Vite+. Полная автоматически генерируемая конфигурация также охватывает дополнительные языки (CSS, HTML, JSON, Markdown и т. д.). Выполните `vp create` или `vp migrate`, чтобы автоматически создать полный файл конфигурации.
+Когда `vite-plus` объявлен в корневом `package.json`, oxc-zed запускает языковые серверы через `vp lint --lsp` и `vp fmt --lsp`, поэтому форматирование при сохранении читает блок `fmt` из файла `vite.config.*` без настройки `fmt.configPath`. Значение `fmt.disableNestedConfig` не даёт вложенным конфигурациям Oxfmt расходиться с корневой конфигурацией Vite+. Полная генерируемая конфигурация охватывает и другие языки (CSS, HTML, JSON, Markdown и т. д.) — выполните `vp create` или `vp migrate`, чтобы файл был записан полностью.
 
 ## JetBrains (IntelliJ, WebStorm и др.) {#jetbrains-intellij-webstorm-etc}
 
