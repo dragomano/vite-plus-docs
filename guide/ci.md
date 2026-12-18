@@ -1,10 +1,10 @@
 # Непрерывная интеграция {#continuous-integration}
 
-Вы можете использовать `voidzero-dev/setup-vp` для работы с Vite+ в средах CI.
+Используйте `voidzero-dev/setup-vp`, чтобы установить Vite+ в CI. [Cloudflare Workers Builds](#cloudflare-workers-builds) уже включает глобальный CLI `vp`.
 
 ## Обзор {#overview}
 
-[`voidzero-dev/setup-vp`](https://github.com/voidzero-dev/setup-vp) предоставляет интеграции для GitHub Actions, GitLab CI/CD и Azure Pipelines. Все три варианта устанавливают Vite+, могут выбирать версию Node.js проекта и устанавливать зависимости проекта. GitHub Action и шаблон для Azure Pipelines также могут автоматически кэшировать данные менеджера пакетов. GitLab CI/CD использует собственную конфигурацию кэша задания и требует Node.js для запуска setup-vp.
+[`voidzero-dev/setup-vp`](https://github.com/voidzero-dev/setup-vp) предоставляет интеграции для GitHub Actions, GitLab CI/CD, Azure Pipelines и CircleCI. Все четыре устанавливают Vite+, могут выбирать версию Node.js проекта и устанавливать зависимости проекта. GitHub Action, шаблон для Azure Pipelines и orb для CircleCI также могут автоматически кэшировать данные менеджера пакетов. GitLab CI/CD использует собственную конфигурацию кэша задания. GitLab CI/CD и CircleCI требуют Node.js для запуска среды выполнения setup.
 
 ## Версионирование setup-vp {#setup-vp-versioning}
 
@@ -20,7 +20,7 @@
 
 Если версия не выбрана, управление Node.js отключено или выбранная версия несовместима, установка использует встроенную версию по умолчанию. Более старые установщики сохраняют прежнее поведение. Автоматический поиск проекта не создаёт переопределение сессии, поэтому последующие команды сохраняют обычный выбор версии по каталогу.
 
-Интеграция автоматически обрабатывает эти переменные установщика. Укажите `node-version` или `node-version-file` в GitHub Actions и GitLab CI/CD, либо `nodeVersion` или `nodeVersionFile` в Azure Pipelines. Полный справочник входных параметров см. в [документации `setup-vp`](https://github.com/voidzero-dev/setup-vp#inputs).
+Интеграция автоматически обрабатывает эти переменные установщика. Укажите `node-version` или `node-version-file` в GitHub Actions, GitLab CI/CD и CircleCI, либо `nodeVersion` или `nodeVersionFile` в Azure Pipelines. Полный справочник входных параметров см. в [документации `setup-vp`](https://github.com/voidzero-dev/setup-vp#inputs).
 
 ## GitHub Actions {#github-actions}
 
@@ -38,6 +38,8 @@ GitHub Action автоматически устанавливает Vite+, не�
 ```
 
 По умолчанию `setup-vp` выполняет `vp install`. Если вы задали `run-install: false`, обязательно добавьте шаг `vp install` перед запуском других команд. При `cache: true` `setup-vp` автоматически берёт кэширование зависимостей на себя.
+
+Когда GitHub Actions после изменения lock-файла восстанавливает старое хранилище pnpm, `setup-vp` может удалить неиспользуемые пакеты перед сохранением нового кэша. Для этого нужны pnpm `12.16.0` или новее и полная установка без фильтрации из хранилища, расположенного за пределами проекта. Укажите `cache-prune: false`, чтобы пропустить очистку. Полный список требований см. в разделе [Очистка хранилища pnpm](https://github.com/voidzero-dev/setup-vp#prune-the-pnpm-store).
 
 ::: tip
 `setup-vp` кэширует данные менеджера пакетов. Чтобы повторно использовать результаты Vite Task между запусками CI, посмотрите раздел [Кэш GitHub Actions](/guide/github-actions-cache) или [Удалённое кэширование](/guide/remote-caching).
@@ -105,6 +107,55 @@ steps:
 
 Для расширенной конфигурации и полного описания параметров см. [документацию `setup-vp` по Azure Pipelines](https://github.com/voidzero-dev/setup-vp#azure-pipelines).
 
+## CircleCI
+
+Используйте orb `setup-vp` по [URL](https://circleci.com/docs/orbs/use/managing-url-orbs-allow-lists/) в конфигурации CircleCI. Попросите администратора организации разрешить префикс URL orb `https://raw.githubusercontent.com/voidzero-dev/setup-vp/`, а затем укажите в URL orb и в `setup-ref` один и тот же тег релиза или SHA коммита:
+
+```yaml [.circleci/config.yml]
+version: 2.1
+
+orbs:
+  setup-vp: https://raw.githubusercontent.com/voidzero-dev/setup-vp/<setup-vp-version>/circleci/setup-vp.yml
+
+jobs:
+  test:
+    docker:
+      - image: cimg/node:24.11
+    steps:
+      - checkout
+      - setup-vp/setup:
+          setup-ref: <setup-vp-version>
+          node-version: 24.x
+          cache: true
+      - run: vp check
+      - run: vp test
+      - run: vp build
+
+workflows:
+  test:
+    jobs: [test]
+```
+
+Orb для CircleCI отличается от GitHub Action несколькими особенностями:
+
+- Orb требует Node.js для запуска среды выполнения setup. Используйте образ Node.js, как показано выше, или иным образом предоставьте Node.js в задании. С помощью `node-version` или `node-version-file` выберите управляемую среду выполнения проекта через `vp env use`.
+- С `cache: true` шаги `restore_cache` и `save_cache` кэшируют данные менеджера пакетов.
+- На CircleCI Cloud используйте исполнитель Linux или macOS с Bash и либо `curl`, либо `wget`.
+
+Для расширенной конфигурации и полного описания параметров см. [документацию `setup-vp` для CircleCI](https://github.com/voidzero-dev/setup-vp#circleci).
+
+## Cloudflare Workers Builds {#cloudflare-workers-builds}
+
+Вы можете использовать `vp` напрямую в командах сборки, развёртывания и предварительного просмотра вашего Worker. Если проект определяет сценарий или задачу `build`, укажите в [**Settings > Build**](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/#build-settings) значение **Build command**: [`vp run build`](/guide/run#built-in-commands-vs-scripts).
+
+Например, если сценарий `build` имеет вид `vp check && vp test run && vp build`, то `vp run build` выполнит все три шага. [`vp build`](/guide/build) выполняет только продакшен-сборку Vite.
+
+Cloudflare автоматически устанавливает зависимости перед сборкой. Чтобы вместо этого использовать [`vp install`](/guide/package-management/install), [отключите автоматическую установку](https://developers.cloudflare.com/workers/ci-cd/builds/build-image/#skip-dependency-install), установив переменную сборки `SKIP_DEPENDENCY_INSTALL` в `1`. Если в проекте есть lock-файл, зафиксированный в репозитории, используйте в поле **Build command** команду:
+
+```bash
+vp install --frozen-lockfile && vp run build
+```
+
 ## Автоматическое обновление версий {#automatic-version-updates}
 
 Dependabot и Renovate могут обновлять точные версии в рабочих процессах GitHub Actions.
@@ -130,7 +181,7 @@ Dependabot проверяет записи `uses:` в `.github/workflows` каж
 - uses: voidzero-dev/setup-vp@<commit-sha> # <setup-vp-version>
 ```
 
-Эти настройки применяются только к рабочим процессам GitHub Actions. Для GitLab CI/CD и Azure Pipelines обновляйте оба значения версии одновременно.
+Эти настройки применяются только к рабочим процессам GitHub Actions. Для GitLab CI/CD, Azure Pipelines и CircleCI обновляйте оба значения версии одновременно.
 
 ## Упрощение существующих сценариев {#simplifying-existing-workflows}
 
