@@ -10,11 +10,13 @@ Vite+ зависит от Vitest `5.1.2`, который требует Node `^2
 
 `vp test` основан на [Vitest](https://vitest.dev/), поэтому вы получаете тестовый раннер, созданный специально для экосистемы Vite, который повторно использует вашу конфигурацию и плагины Vite, поддерживает ожидания в стиле Jest, снапшоты и отчёты о покрытии, а также корректно работает с современными проектами на ESM, TypeScript и JSX.
 
-API Vitest доступны из `vite-plus/test`, поэтому достаточно одной установки `vite-plus` — устанавливать `vitest` напрямую не нужно:
+Импортируйте API тестирования из `vite-plus/test` вместо `vitest`, чтобы хватало одной установки `vite-plus` и не нужно было устанавливать `vitest` напрямую:
 
 ```ts [src/example.test.ts]
 import { describe, expect, it, vi } from 'vite-plus/test';
 ```
+
+Во время выполнения `vp test` всё ещё может разрешать встроенный `vitest` (а плоские установщики вроде `npm` могут поднять его на верхний уровень), поэтому оставшиеся импорты `'vitest'` могут незаметно проходить тесты, но ломаться при проверке TypeScript или в строгих менеджерах пакетов вроде pnpm — всегда переписывайте импорты тестов на `'vite-plus/test'` при удалении `vitest`.
 
 Для подмодулей `vite-plus/test/browser*`, предназначенных для работы в браузере, см. раздел [Миграция с Vitest](/guide/migrate#vitest).
 
@@ -37,6 +39,18 @@ vp test run --coverage
 ## Конфигурация {#configuration}
 
 Размещайте настройки тестирования непосредственно в блоке `test` файла `vite.config.ts`, чтобы вся конфигурация находилась в одном месте. Мы не рекомендуем использовать `vitest.config.ts` вместе с Vite+.
+
+::: warning Файл `vitest.config.*` имеет приоритет над `vite.config.ts`
+Vitest ищет `vitest.config.*` раньше `vite.config.*` и игнорирует блок `test` в `vite.config.ts`, если существует файл `vitest.config.ts`, `vitest.config.mts` или `vitest.config.js`. Команда `vp migrate` не объединяет и не удаляет `vitest.config.ts`. При переносе настроек в `vite.config.ts` также удалите `vitest.config.*`.
+:::
+
+### Дополнения матчеров и типы глобальных переменных {#matcher-augmentations-and-globals-types}
+
+- Объявляйте пользовательские матчеры для `expect.extend` на `Matchers<R, T>` или `Assertion<R, T>`. Без прямой зависимости `vitest` используйте одновременно `import 'vite-plus/test'` и `declare module 'vite-plus/test'`. Сохранение `declare module 'vitest'` требует прямой зависимости `vitest`, закреплённой на точной версии, встроенной в Vite+. В любом случае импортируйте API тестирования из `vite-plus/test`.
+- Чтобы зарегистрировать матчеры jest-dom во время выполнения, добавьте `import '@testing-library/jest-dom/vitest'` в файл, указанный в `test.setupFiles`, или в каждый файл тестов, который их использует. Корневая точка входа предназначена для Jest. Для проверки типов включите TypeScript-файл setup в `tsconfig.json` или добавьте `@testing-library/jest-dom/vitest` в `compilerOptions.types`. Запись в `types` загружает только объявления. Обновление до `@testing-library/jest-dom` 8 согласует его peer-зависимость `vitest` с Vitest 5.
+- Если тесты используют глобальные `test`, `expect` или `vi` при `test.globals: true`, а `vitest` не является прямой зависимостью, добавьте `"vite-plus/test/globals"` в `compilerOptions.types` в `tsconfig.json` вместо `"vitest/globals"`.
+
+Переходите с Jest? См. раздел [Переход с Jest на `vp test`](./migrate-jest.md).
 
 ```ts [vite.config.ts]
 import { defineConfig } from 'vite-plus';

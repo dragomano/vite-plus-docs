@@ -20,6 +20,35 @@ export default defineConfig({
 });
 ```
 
+## Ключевые параметры {#key-options}
+
+| Параметр            | Описание                                                                                                                                                                                                                                                                            |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `fixedExtension`    | По умолчанию `true` при `platform` `'node'`, что приводит к выводу `.mjs`/`.d.mts` + `.cjs`/`.d.cts`. Установите `false` в пакетах с `"type": "module"`, чтобы выводить `.js`/`.d.ts` + `.cjs`/`.d.cts`.                                                                         |
+| `deps.alwaysBundle` | Принудительно включает подходящие пакеты в сборку, даже если они указаны в `dependencies` или `peerDependencies` (заменяет `noExternal`).                                                                                                                                        |
+| `deps.neverBundle`  | Оставляет подходящие пакеты внешними; установите `true`, чтобы сделать внешними все зависимости (заменяет `external`).                                                                                                                                                            |
+| `deps.onlyBundle`   | Белый список пакетов из `node_modules`, разрешённых в сборке. Установите `false`, чтобы отключить подсказки о сборке при использовании `deps.alwaysBundle` с `dts: true` (избегает уведомлений о неиспользуемой точке входа на этапе `.d.ts`).                                   |
+| `banner`            | Добавляет текст (например, заголовок лицензии или shebang) в начало выходных чанков. Принимает строку, `{ js?, css?, dts? }` или функцию `({ format, fileName }) => ...`.                                                                                                          |
+
+```ts [vite.config.ts]
+import { defineConfig } from 'vite-plus';
+
+export default defineConfig({
+  pack: {
+    entry: ['src/index.ts'],
+    format: ['esm', 'cjs'],
+    dts: true,
+    fixedExtension: false,
+    banner: { js: '/* Copyright (c) Example */' },
+    deps: {
+      alwaysBundle: ['bundled-dep'],
+      neverBundle: ['optional-peer'],
+      onlyBundle: false,
+    },
+  },
+});
+```
+
 ## Рабочее пространство {#workspace}
 
 Задайте `workspace` в корневом блоке `pack`, чтобы собрать несколько пакетов монорепозитория одной командой `vp pack`. Glob-шаблон или массив glob-шаблонов выбирает каталоги пакетов, а `true` — каждый каталог ниже корня, в котором есть `package.json`. По умолчанию `vp pack` пропускает каталоги `node_modules`, `dist`, `test`, `tests`, `temp` и `tmp`. Измените этот список через `workspace.exclude`.

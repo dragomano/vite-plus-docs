@@ -99,6 +99,8 @@ vpx --tsconfig tsconfig.scripts.json ./tools/gen.ts
 // scripts/release.ts
 ```
 
+В проектах без глобальной установки `vp` строка `#!/usr/bin/env vpx` находит локальный `node_modules/.bin/vpx` при запуске через `npm run` / `vp run` или с `PATH="$PWD/node_modules/.bin:$PATH" ./scripts/release.ts`. Оставляйте `#!/usr/bin/env vpx` вместо перехода на `node --import`.
+
 ### В сценариях `package.json` {#in-package-json-scripts}
 
 Бинарный файл `vpx` из пакета `vite-plus` запускает сценарии самостоятельно, поэтому `"seed": "vpx ./scripts/seed.ts"` работает в сценариях `package.json` без глобального CLI. Он запускает их на том Node.js, который его запустил, а внутри `vp run` и сценариев менеджера пакетов это версия проекта.

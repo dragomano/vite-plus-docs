@@ -1,6 +1,6 @@
 # Конфигурация Staged {#staged-config}
 
-Команда `vp staged` считывает правила для индексируемых файлов из блока `staged` в `vite.config.ts`. См. раздел [Хуки коммитов](/guide/commit-hooks).
+Команда `vp staged` читает правила для индексированных файлов исключительно из блока `staged` в `vite.config.ts`; отдельные файлы `.lintstagedrc*` и `lint-staged.config.*` игнорируются. См. раздел [Хуки коммитов](/guide/commit-hooks).
 
 В монорепозитории `vp staged` использует ближайший `vite.config.ts`, в котором определён `staged`, — от текущего каталога до корня рабочего пространства, — и запускает задачи из каталога этой конфигурации либо из `--cwd`, если он задан. Поэтому пакет без собственного блока `staged` использует корневые правила, как и хук коммита.
 
@@ -14,6 +14,19 @@ import { defineConfig } from 'vite-plus';
 export default defineConfig({
   staged: {
     '*': 'vp check --fix',
+  },
+});
+```
+
+Используйте glob-шаблоны по расширениям и массивы команд, чтобы запускать разные инструменты для разных типов файлов (`vp fmt` по умолчанию записывает отформатированные файлы на месте, поэтому флаг `--write` не нужен):
+
+```ts [vite.config.ts]
+import { defineConfig } from 'vite-plus';
+
+export default defineConfig({
+  staged: {
+    '*.{ts,js}': ['vp lint --fix', 'vp fmt'],
+    '*.{json,md}': 'vp fmt',
   },
 });
 ```

@@ -41,6 +41,15 @@ export default defineConfig({
 });
 ```
 
+### Расширения вывода, зависимости и баннеры {#output-extensions-dependencies-and-banners}
+
+- **`fixedExtension`:** по умолчанию `true` для Node, что приводит к выводу `.mjs`/`.d.mts` и `.cjs`/`.d.cts`. Установите `fixedExtension: false` в пакетах с `"type": "module"`, чтобы сохранить `.js`/`.d.ts` для ESM вместе с `.cjs`/`.d.cts` для CJS.
+- **`deps.alwaysBundle` / `deps.neverBundle`:** принудительно включает определённые пакеты в сборку с помощью `deps.alwaysBundle` (заменяет `noExternal`) или оставляет пакеты внешними с помощью `deps.neverBundle` (заменяет `external`; установите `true`, чтобы сделать внешними все зависимости).
+- **`deps.onlyBundle`:** белый список пакетов из `node_modules`, разрешённых в сборке. Установите `deps.onlyBundle: false`, чтобы отключить подсказки о сборке при сборке runtime-зависимости с `deps.alwaysBundle` и `dts: true` (избегает уведомлений о неиспользуемой точке входа на этапе деклараций).
+- **`banner`:** добавляет текст (например, заголовок лицензии или shebang) в начало выходных чанков. Принимает строку, `{ js?, css?, dts? }` или функцию `({ format, fileName }) => ...`.
+
+Полный пример см. в [конфигурации Pack](/config/pack#key-options).
+
 ### Плагины {#plugins}
 
 Добавьте [плагины tsdown](https://tsdown.dev/advanced/plugins#how-to-use-plugins) в `pack.plugins` в `vite.config.ts`. Чтобы использовать ещё и верхнеуровневый массив `plugins`, применяемый в `vp dev` и `vp build`, запустите `vp pack --from-vite`.
