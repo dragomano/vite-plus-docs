@@ -42,7 +42,9 @@ Select a task (↑/↓, Enter to run, type to search):
     test: jest
 ```
 
-Если включено [автодополнение оболочки](/guide/env#shell-completion), нажимайте Tab после `vp run ` или `vpr `, чтобы дополнять названия задач из вашего проекта.
+Если включено [автодополнение оболочки](/guide/env#shell-completion), нажимайте Tab после `vp run ` или `vpr `, чтобы увидеть названия сценариев из `package.json` и задачи, которые Vite+ может прочитать из `run.tasks` без выполнения кода проекта.
+
+Vite+ проверяет каждую задачу отдельно. Если одна команда зависит от переменной, другие задачи с буквальными командами всё равно могут отображаться. Чтобы увидеть полный список, включая динамически создаваемые задачи, выполните `vp run` без имени задачи.
 
 ## Встроенные команды и сценарии {#built-in-commands-vs-scripts}
 
@@ -383,8 +385,8 @@ vp run --dry-run -r build
 
 `--json` выводит JSON вместо текста — для скриптов и агентов:
 
-- `vp run --json` без задачи и других флагов выводит все пакеты и задачи рабочего пространства с разрешёнными `dependsOn` каждой задачи и её `source`: `config` для задачи из `run.tasks` или `script` для сценария из `package.json`. Ничего не запускается. См. [схему графа задач](https://github.com/voidzero-dev/vite-task/blob/1411dfa45bea832a8b90e1677d76b5d3f90f7aa5/crates/vt/schemas/task-graph.json).
-- `vp run --dry-run --json build` выводит план запуска: каждую задачу, которую он выполнил бы, задачи, которые она ожидает, команду каждого шага и то, попал бы ли каждый шаг в кэш. С задачей `--json` работает только вместе с `--dry-run`. См. [схему плана запуска](https://github.com/voidzero-dev/vite-task/blob/1411dfa45bea832a8b90e1677d76b5d3f90f7aa5/crates/vt/schemas/run-plan.json).
+- `vp run --json` без задачи и других флагов выводит все пакеты и задачи рабочего пространства с разрешёнными `dependsOn` каждой задачи и её `source`: `config` для задачи из `run.tasks` или `script` для сценария из `package.json`. Ничего не запускается. См. [схему графа задач](https://github.com/voidzero-dev/vite-task/blob/e551e4071492ff8558eed5aa3e86c9b61c64a0dc/crates/vt/schemas/task-graph.json).
+- `vp run --dry-run --json build` выводит план запуска: каждую задачу, которую он выполнил бы, задачи, которые она ожидает, команду каждого шага и то, попал бы ли каждый шаг в кэш. С задачей `--json` работает только вместе с `--dry-run`. См. [схему плана запуска](https://github.com/voidzero-dev/vite-task/blob/e551e4071492ff8558eed5aa3e86c9b61c64a0dc/crates/vt/schemas/run-plan.json).
 
 Добавьте `-v` или `-vv` для более подробного вывода:
 

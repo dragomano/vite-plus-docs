@@ -335,7 +335,7 @@ tasks: {
 
 Не добавляйте переменную в `untrackedEnv`, если её значение влияет на результат выполнения задачи. Если инструмент отчётности о кэше отслеживает переменную через [автоматическое отслеживание](/guide/automatic-data-tracking#cooperative-tracking), не добавляйте её ни в `env`, ни в `untrackedEnv`.
 
-Системные переменные окружения, переменные инструментов и `VP_*` по умолчанию передаются без отслеживания. Полный список см. в [`DEFAULT_UNTRACKED_ENV`](https://github.com/voidzero-dev/vite-task/blob/1411dfa45bea832a8b90e1677d76b5d3f90f7aa5/crates/vt_graph/src/config/mod.rs#L472) и [`vp_untracked_env_vars`](https://github.com/voidzero-dev/vite-plus/blob/main/packages/cli/binding/src/cli/mod.rs#L270).
+Системные переменные окружения, переменные инструментов и `VP_*` по умолчанию передаются без отслеживания. Полный список см. в [`DEFAULT_UNTRACKED_ENV`](https://github.com/voidzero-dev/vite-task/blob/e551e4071492ff8558eed5aa3e86c9b61c64a0dc/crates/vt_graph/src/config/mod.rs#L477) и [`vp_untracked_env_vars`](https://github.com/voidzero-dev/vite-plus/blob/main/packages/cli/binding/src/cli/mod.rs#L270).
 
 По умолчанию в список не входят переменные платформы, контейнеров и учётных данных, например `GITHUB_*`, `VERCEL_*`, `NEXT_*`, `DOCKER_*` или `*_TOKEN`. Добавьте каждую переменную, которую читает задача, в `env`, если её значение влияет на результат задачи, или в `untrackedEnv`, если оно не влияет.
 
