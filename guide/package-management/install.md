@@ -55,7 +55,7 @@ vp install react
 | `-D, --dev`              | Да                      | Да                | Да                | С именами пакетов | Да                               |                                                               |
 | `--no-optional`          | Да                      | Да                | Да                | Нет               | Да                               |                                                               |
 | `--frozen-lockfile`      | Без имён пакетов        | Без имён пакетов  | Да                | Без имён пакетов  | Да                               |                                                               |
-| `--no-frozen-lockfile`   | Без имён пакетов        | Без имён пакетов  | Без имён пакетов  | Без имён пакетов  | Да                               |                                                               |
+| `--no-frozen-lockfile`   | Без имён пакетов        | Без имён пакетов  | Без имён пакетов  | Без имён пакетов  | Только CLI                       | Bun учитывает `frozenLockfile` в `bunfig.toml`.               |
 | `--lockfile-only`        | Да                      | Да                | Нет               | 3 или новее       | Да                               | С `--frozen-lockfile` используйте npm 11.16.0 или новее.      |
 | `--prefer-offline`       | Да                      | Да                | Да                | Нет               | 1.4.1 или новее                  |                                                               |
 | `--offline`              | Да                      | Да                | Да                | Нет               | 1.4.1 или новее                  |                                                               |
@@ -63,7 +63,7 @@ vp install react
 | `--ignore-scripts`       | Да                      | Да                | Да                | 2.4 или новее     | Да                               | В Yarn Modern приоритет имеет режим `--lockfile-only`.        |
 | `--no-lockfile`          | Без `--frozen-lockfile` | Да                | Да                | Нет               | Нет                              | npm игнорирует этот параметр в режиме CI.                     |
 | `--fix-lockfile`         | Нет                     | Да                | Нет               | 4 или новее       | Нет                              |                                                               |
-| `--shamefully-hoist`     | Нет                     | Да                | Нет               | Нет               | Нет                              |                                                               |
+| `--shamefully-hoist`     | Нет                     | Да                | Нет               | Нет               | 1.4.4 или новее                  |                                                               |
 | `--resolution-only`      | Нет                     | Да                | Нет               | Нет               | Нет                              |                                                               |
 | `--silent`               | Да                      | Да                | Да                | Нет               | Да                               |                                                               |
 | `--filter <pattern>`     | 7.14.0 или новее        | Да                | Нет               | Да                | Install: Да. Add: 1.4 или новее. |                                                               |
@@ -77,6 +77,8 @@ vp install react
 | `--concurrency <number>` | Да                      | Да                | Да                | Да                | Да                               |                                                               |
 
 С именами пакетов применяются правила совместимости [add](./add).
+
+Если передать Vite+ одновременно `--offline` и `--prefer-offline`, он передаёт Yarn Classic только `--offline`. Если `.yarnrc` включает `prefer-offline`, Yarn всё равно может загружать отсутствующие пакеты из реестра.
 
 ### Git- и удалённые tarball-зависимости {#git-and-remote-tarball-dependencies}
 
