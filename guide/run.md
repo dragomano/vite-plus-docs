@@ -85,6 +85,23 @@ $ node compile-legacy-app.js
 ✓ built in 69s
 ```
 
+::: info
+Кэшируемые сценарии выполняются в [ограниченном окружении](/guide/cache#environment-variables), даже при промахе кэша. Например, `compile-legacy-app.js` не увидит `MARKET` из вашей оболочки.
+
+Если `MARKET` влияет на вывод, оставьте сценарий `build` и добавьте задачу с другим именем в [`run.tasks`](/config/run#run-tasks) в `vite.config.ts`:
+
+```ts [vite.config.ts]
+buildCached: {
+  command: 'node compile-legacy-app.js',
+  cache: { env: ['MARKET'] },
+},
+```
+
+Вместо этого запустите `vp run buildCached`. [`cache.env`](/config/run#cache-env) передаёт `MARKET` команде и включает её значение в ключ кэша.
+
+Для `vp build` [кооперативное отслеживание](/guide/automatic-data-tracking#cooperative-tracking) включает переменные `VITE_*` в ключ кэша, но не делает их доступными в `process.env`. Перечислите любые переменные `VITE_*`, которые ваша конфигурация Vite или плагины читают напрямую из `process.env`, в `cache.env` задачи. Например, если ваша конфигурация читает `process.env.VITE_BASE_URL`, добавьте `VITE_BASE_URL`.
+:::
+
 Если ничего не изменилось, при следующем запуске вывод будет воспроизведён из кэша:
 
 ```
