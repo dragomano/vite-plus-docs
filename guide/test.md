@@ -63,3 +63,21 @@ export default defineConfig({
 ```
 
 Полное описание параметров конфигурации Vitest доступно в [документации по конфигурации Vitest](https://vitest.dev/config/).
+
+## Режим браузера {#browser-mode}
+
+`vp install` не загружает браузеры, которые Vitest использует в [режиме браузера](https://vitest.dev/guide/browser/) с Playwright. Чтобы загружать их после каждой установки, добавьте `playwright install` в сценарий `prepare`. Например, для Chromium в headless-режиме:
+
+```json [package.json]
+{
+  "scripts": {
+    "prepare": "vp config && playwright install --only-shell chromium"
+  }
+}
+```
+
+Так запускается Playwright самого проекта, поэтому устанавливается та ревизия браузера, которую ожидают ваши тесты. Если загрузка завершается ошибкой, `vp install` тоже завершается ошибкой.
+
+Yarn 2+ не запускает `prepare` при установке. В приватных проектах с Yarn 2+ используйте вместо него `postinstall`.
+
+Для других браузеров и параметров см. [документацию Playwright по браузерам](https://playwright.dev/docs/browsers). Для CI и контейнеров см. [Тесты в режиме браузера](/guide/docker#browser-mode-tests-vitest-playwright).
