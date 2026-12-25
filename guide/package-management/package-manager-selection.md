@@ -15,7 +15,7 @@
 
 Если ни одно из этих объявлений или файлов не присутствует, Vite+ по умолчанию использует pnpm. Vite+ загружает соответствующий менеджер пакетов по мере необходимости. Определение не изменяет `package.json`.
 
-Yarn Classic — это Yarn 1. Yarn Modern — это Yarn 2 или новее.
+Yarn Classic — это Yarn 1. Yarn Modern — это Yarn 2 или новее. Если `yarn.lock` создан Yarn Classic, Vite+ использует Yarn Classic, если только `package.json` или `vp env default` не выбирают Yarn.
 
 ## Закрепление версии {#pinning-a-version}
 
