@@ -313,13 +313,13 @@ export default defineConfig({
 
 Переместите параметры `tsup.config.*` в блок `pack` в `vite.config.ts`, удалите `tsup.config.*`, уберите `tsup` из `devDependencies` и перепишите сценарии `tsup` на `vp pack`. Обновите `include` в `tsconfig.json`, если там был указан `tsup.config.ts` (замените его на `vite.config.ts`).
 
-| Параметр `tsup` | Параметр `vp pack` (`tsdown`)                                                                     |
-| --------------- | ------------------------------------------------------------------------------------------------- |
-| `noExternal`    | `deps.alwaysBundle`                                                                               |
-| `external`      | `deps.neverBundle`                                                                                |
-| `publicDir`     | `copy`                                                                                            |
-| `bundle: false` | `unbundle: true`                                                                                  |
-| `outExtension`  | `outExtensions` (получает нормализованный `format`, например `format === 'es'` вместо `'esm'`)  |
+| Параметр `tsup` | Параметр `vp pack` (`tsdown`)                                                                  |
+| --------------- | ---------------------------------------------------------------------------------------------- |
+| `noExternal`    | `deps.alwaysBundle`                                                                            |
+| `external`      | `deps.neverBundle`                                                                             |
+| `publicDir`     | `copy`                                                                                         |
+| `bundle: false` | `unbundle: true`                                                                               |
+| `outExtension`  | `outExtensions` (получает нормализованный `format`, например `format === 'es'` вместо `'esm'`) |
 
 Общие параметры, такие как `entry`, `format`, `dts`, `sourcemap`, `clean` и `banner`, переносятся напрямую.
 
@@ -388,12 +388,12 @@ export default defineConfig({
 
 Замените команды `tsx` на `vpx` и удалите `tsx` из `devDependencies`, когда он больше нигде не используется:
 
-| Использование `tsx`  | Эквивалент в Vite+                                      |
-| -------------------- | ------------------------------------------------------- |
-| `tsx <file>`         | `vpx <file>`                                            |
-| `tsx watch <file>`   | `vpx --watch <file>` (не `vpx watch` и не `vpx -w`)     |
-| `node --import tsx`  | `node --import vite-plus/register`                      |
-| `#!/usr/bin/env tsx` | `#!/usr/bin/env vpx`                                    |
+| Использование `tsx`  | Эквивалент в Vite+                                  |
+| -------------------- | --------------------------------------------------- |
+| `tsx <file>`         | `vpx <file>`                                        |
+| `tsx watch <file>`   | `vpx --watch <file>` (не `vpx watch` и не `vpx -w`) |
+| `node --import tsx`  | `node --import vite-plus/register`                  |
+| `#!/usr/bin/env tsx` | `#!/usr/bin/env vpx`                                |
 
 - **Shebang-сценарии без глобального `vp`:** Оставляйте `#!/usr/bin/env vpx` — не заменяйте её на `#!/usr/bin/env -S node --import vite-plus/register`. Если `vite-plus` установлен только локально и глобального `vp` нет, запускайте shebang-сценарии через `npm run <script>`, `vp run` или `PATH="$PWD/node_modules/.bin:$PATH" ./scripts/foo.ts` — так же, как работает `#!/usr/bin/env tsx`.
 
