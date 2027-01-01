@@ -27,6 +27,8 @@ vp update
 vp install -- --registry=https://registry.npmjs.org
 ```
 
+Команды с `-g` не принимают аргументы пакетного менеджера, поскольку Vite+ сам управляет [глобальными пакетами](./global-packages).
+
 ## Основные команды {#core-commands}
 
 - [install](./install)
