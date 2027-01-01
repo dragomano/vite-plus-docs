@@ -99,7 +99,7 @@ buildCached: {
 
 Вместо этого запустите `vp run buildCached`. [`cache.env`](/config/run#cache-env) передаёт `MARKET` команде и включает её значение в ключ кэша.
 
-Для `vp build` [кооперативное отслеживание](/guide/automatic-data-tracking#cooperative-tracking) включает переменные `VITE_*` в ключ кэша, но не делает их доступными в `process.env`. Перечислите любые переменные `VITE_*`, которые ваша конфигурация Vite или плагины читают напрямую из `process.env`, в `cache.env` задачи. Например, если ваша конфигурация читает `process.env.VITE_BASE_URL`, добавьте `VITE_BASE_URL`.
+Для `vp build` [кооперативное отслеживание](/guide/automatic-data-tracking#cooperative-tracking) включает переменные `VITE_*` в ключ кэша, но не делает их доступными в `process.env`. Перечислите любые переменные `VITE_*`, которые ваша конфигурация Vite или плагины читают напрямую из `process.env`, в `cache.env` задачи. Например, если ваша конфигурация читает `process.env.VITE_BASE_URL`, добавьте `VITE_BASE_URL`. То же относится к переменным `VITE_PACK_*`, которые конфигурация читает для `vp pack`.
 :::
 
 Если ничего не изменилось, при следующем запуске вывод будет воспроизведён из кэша:
