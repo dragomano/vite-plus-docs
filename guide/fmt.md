@@ -48,7 +48,7 @@ export default defineConfig({
 
 ## Переход с Prettier {#migrating-from-prettier}
 
-Используйте `vp migrate` (или `vp migrate --full` в существующем проекте Vite+), чтобы полностью перейти с Prettier: команда запускает `vp fmt --migrate=prettier`, удаляет старые конфигурационные файлы Prettier, убирает `prettier` и `prettier-plugin-*` из `devDependencies` и переписывает сценарии в `package.json`. Prettier сохраняется, если формат конфигурации не поддерживается или уже существует пользовательский блок `fmt`.
+Для полной миграции с Prettier используйте `vp migrate` (в существующем проекте Vite+ — `vp migrate --full`). Команда запускает `vp fmt --migrate=prettier`, удаляет старые файлы конфигурации Prettier, убирает `prettier`, его плагины и общие конфигурации из `devDependencies` и переписывает сценарии в `package.json`. Она сохраняет Prettier, если формат конфигурации не поддерживается или уже есть собственный блок `fmt`.
 
 Отдельная команда `vp fmt --migrate=prettier` только преобразует конфигурацию Prettier и объединяет её с блоком `fmt` в `vite.config.ts` (и пропускает преобразование, если блок `fmt` уже существует). Убедитесь, что ваши настройки объединены с `fmt` (при пропуске объедините их вручную), прежде чем удалять старые файлы конфигурации Prettier, зависимости `prettier` и переписывать сценарии в `package.json`.
 
