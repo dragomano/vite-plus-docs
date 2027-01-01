@@ -46,9 +46,9 @@ Vitest ищет `vitest.config.*` раньше `vite.config.*` и игнорир
 
 ### Дополнения матчеров и типы глобальных переменных {#matcher-augmentations-and-globals-types}
 
-- Объявляйте пользовательские матчеры для `expect.extend` на `Matchers<R, T>` или `Assertion<R, T>`. Без прямой зависимости `vitest` используйте одновременно `import 'vite-plus/test'` и `declare module 'vite-plus/test'`. Сохранение `declare module 'vitest'` требует прямой зависимости `vitest`, закреплённой на точной версии, встроенной в Vite+. В любом случае импортируйте API тестирования из `vite-plus/test`.
+- Объявляйте типы пользовательских матчеров для `expect.extend` в `Matchers<R, T>` или `Assertion<R, T>` внутри `declare module 'vite-plus/test'` в файле с `import 'vite-plus/test'`. Используйте `declare module 'vitest'` только для [тестов, которые по-прежнему используют типы `vitest`](./migrate-rules.md#declarations-that-tests-still-use), с прямой зависимостью от точной версии `vitest`, встроенной в Vite+, и для [публикуемых матчеров](./writing-plugins.md#vitest-plugins).
 - Чтобы зарегистрировать матчеры jest-dom во время выполнения, добавьте `import '@testing-library/jest-dom/vitest'` в файл, указанный в `test.setupFiles`, или в каждый файл тестов, который их использует. Корневая точка входа предназначена для Jest. Для проверки типов включите TypeScript-файл setup в `tsconfig.json` или добавьте `@testing-library/jest-dom/vitest` в `compilerOptions.types`. Запись в `types` загружает только объявления. Обновление до `@testing-library/jest-dom` 8 согласует его peer-зависимость `vitest` с Vitest 5.
-- Если тесты используют глобальные `test`, `expect` или `vi` при `test.globals: true`, а `vitest` не является прямой зависимостью, добавьте `"vite-plus/test/globals"` в `compilerOptions.types` в `tsconfig.json` вместо `"vitest/globals"`.
+- Если тесты используют глобальные `test`, `expect` или `vi` с `test.globals: true`, добавьте `"vite-plus/test/globals"` в `compilerOptions.types` файла `tsconfig.json` вместо `"vitest/globals"`.
 
 Переходите с Jest? См. раздел [Переход с Jest на `vp test`](./migrate-jest.md).
 

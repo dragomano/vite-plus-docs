@@ -80,7 +80,7 @@ declare module 'vite-plus/test' {
 }
 ```
 
-Без прямой зависимости `vitest` используйте `vite-plus/test` и для импорта, и для дополнения, как показано выше. Если вы оставляете `declare module 'vitest'`, пакету с объявлением нужна прямая зависимость `vitest`, закреплённая на точной версии, встроенной в Vite+.
+Используйте `vite-plus/test` и для импорта, и для расширения типов, как в примере выше, даже если у пакета есть прямая зависимость от `vitest`.
 
 Проверьте тип возвращаемого значения в TypeScript-тесте с помощью `npm run typecheck`. Эта проверка выявляет случайный `any`, даже если матчер проверяет свои аргументы.
 
@@ -92,7 +92,7 @@ expectTypeOf(expect(5).toBePositive()).toEqualTypeOf<void>();
 
 `vp lint` сообщает об устаревших шаблонах выше через `vite-plus/vitest-matcher-types`, которое включено по умолчанию, когда в `vite.config.*` есть блок `lint`. Правило ссылается на это руководство, если `tsc --noEmit` не замечает неверный тип результата. Отключите это правило (`'off'`) в `rules` или общем `extends`, либо используйте `overrides` для соответствующих файлов, если намеренно сохраняете объявления совместимости для версии другого тестового раннера.
 
-**`jest-dom` и TypeScript `skipLibCheck`.** В `compilerOptions.types` файла `tsconfig.json` не должно быть корневых типов `'jest'` и `'@testing-library/jest-dom'` (они дополняют Jest). Включите TypeScript-файл setup выше в `tsconfig.json`, чтобы загрузить объявления матчеров. Если TypeScript исключает файл setup, добавьте `@testing-library/jest-dom/vitest` в `compilerOptions.types` и сохраните импорт во время выполнения. Если `tsc --noEmit` сообщает `TS2428` или `TS2320` внутри `node_modules/@testing-library/jest-dom` или `node_modules/vitest` (jest-dom `6.x` объявляет `Assertion<T = any>`, тогда как Vitest 5 объявляет `Assertion<R, T>`, а значения по умолчанию `Assertion` в jest-dom `8.0.0` тоже могут конфликтовать), задайте `compilerOptions.skipLibCheck: true` и проверяйте типы матчеров с помощью файлов-проб `.ts`, проходящих проверку типов (никогда не `.d.ts`, которые пропускаются `skipLibCheck`), включая негативные случаи с `@ts-expect-error`. Избегайте обходных путей с `@types/jest`.
+**`jest-dom` и параметр TypeScript `skipLibCheck`.** Не добавляйте корневые типы `'jest'` и `'@testing-library/jest-dom'` в `compilerOptions.types` файла `tsconfig.json`: они расширяют Jest. Чтобы загрузить объявления матчеров, включите показанный выше файл настройки на TypeScript в `tsconfig.json`. Если TypeScript исключает этот файл, добавьте `@testing-library/jest-dom/vitest` в `compilerOptions.types` и сохраните импорт для выполнения тестов. Если `tsc --noEmit` сообщает о `TS2428` в `node_modules/@testing-library/jest-dom` или `node_modules/vitest`, обновите jest-dom до версии `8.0.0` или новее. В jest-dom версий `6.x` и `7.x` объявлен `Assertion<T = any>`, а в Vitest 5 — `Assertion<R, T>`. Ошибка `TS2320` возможна в любой версии, поскольку `@vitest/browser` объявляет другие сигнатуры для некоторых матчеров jest-dom. В этом случае задайте `compilerOptions.skipLibCheck: true` и проверьте типы матчеров в проверяемых TypeScript файлах `.ts`, включая отрицательные случаи с `@ts-expect-error`. Файлы `.d.ts` для этого не подходят, поскольку `skipLibCheck` их пропускает. Если TypeScript отклоняет допустимые вызовы, например `toHaveTextContent(/pattern/)`, [загружайте типы jest-dom первыми](./vitest-v5.md#review-checklist). Избегайте обходных решений с `@types/jest`.
 
 ## Проверка типов, снимки и валидация {#type-check-snapshots-and-validation}
 
