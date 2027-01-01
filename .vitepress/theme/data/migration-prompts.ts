@@ -22,7 +22,7 @@ Read these guides before making changes:
 
 Inspect the worktree and preserve unrelated changes. Identify the workspace root, package manager, scripts, configuration files, and tools in use. If the project already uses Vite+, follow the upgrade flow in the migration guide and keep the existing setup; do not use --full unless I request it.
 
-For a project that does not use Vite+ yet, check the prerequisites for the tools it uses: Vite 7+ and Vitest 4+. Complete any required upstream upgrades and validate them before starting the Vite+ migration. Then keep those manifests, lockfile, and installed packages available so the migrator can identify the original Vitest version. Do not install vite-plus or upgrade Vitest to the target's bundled version before running migration.
+For a project that does not use Vite+ yet, check the prerequisites for the tools it uses: Vite 7+, Vitest 4+, and electron-vite 6+. Complete any required upstream upgrades and validate them before starting the Vite+ migration. Then keep those manifests, lockfile, and installed packages available so the migrator can identify the original Vitest version. Do not install vite-plus or upgrade Vitest to the target's bundled version before running migration.
 
 Use the CLI from the target Vite+ 1.0 release or its preview build. Use a supported Node.js runtime from the compatibility guide. A global installation is optional:
 
@@ -37,7 +37,7 @@ Resolve BLOCK findings and rerun migration. Review every REVIEW finding and manu
 
 Review the resulting changes against the migration rules:
 
-- Confirm Vite and test imports use the supported vite-plus and vite-plus/test* entries. Keep a direct \`vitest\` dependency at the exact bundled version for \`declare module 'vitest'\`. Before removing that dependency, change both the import and the matcher augmentation to \`vite-plus/test\`. Keep the community WebDriverIO provider on @vitest/browser-webdriverio.
+- Confirm Vite and test imports use the supported vite-plus and vite-plus/test* entries. Migration moves \`declare module 'vitest'\` to \`vite-plus/test\`, except where tests still use the \`vitest\` types, as the migration rules describe. Do not change the declarations that it keeps, and keep the direct \`vitest\` dependency of those packages at the exact bundled version. If migration warns that tests with both entries use a declaration, use the same entry in all of them, or declare the types for both modules. Keep the community WebDriverIO provider on @vitest/browser-webdriverio.
 - Preserve dependencies, aliases, catalogs, and overrides configured by the migrator. On pnpm, keep the configured vite and vitest entries. Retain upstream packages when the migration rules require them.
 - Move remaining tool-specific configuration into the appropriate blocks in vite.config.ts. Review manual follow-up for lint, formatting, packaging, and hooks without discarding project-specific behavior.
 - Distinguish built-ins from tasks: \`vp dev\` and \`vp test\` run built-in tools; \`vp run dev\` and \`vp run test\` run the corresponding project scripts or tasks. The packageManager field selects the package manager used by \`vp install\`, \`vp add\`, and \`vp remove\`.
