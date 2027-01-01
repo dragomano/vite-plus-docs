@@ -116,6 +116,6 @@ export default defineConfig({
 
 Используйте их вместо добавления `@oxlint/plugins` или `oxlint` в качестве прямой зависимости. Отдельно закреплённая версия может рассинхронизироваться с линтером, который загружает ваш плагин. Кроме того, она не будет разрешаться из файла плагина при строгой структуре pnpm, если каждый пакет, содержащий плагин, не объявляет её в зависимостях.
 
-`vp migrate` автоматически переписывает существующие импорты `oxlint` и `@oxlint/plugins`. См. [Импорты JS-плагинов Oxlint](/guide/migrate-rules#oxlint-js-plugin-imports).
+`vp migrate` автоматически переписывает существующие импорты `oxlint` и `@oxlint/plugins`. См. [Импорты JS-плагинов Oxlint](/guide/migrate-rules#oxlint-js-plugin-imports). Правило `vite-plus/prefer-vite-plus-imports` сообщает о любых импортах, которые появились снова.
 
-Правило `vite-plus/prefer-vite-plus-imports` сообщает о любых импортах, которые появились снова.
+У пользователей плагина, опубликованного в npm, может не быть Vite+. См. раздел [Плагины Oxlint](./writing-plugins.md#oxlint-plugins).

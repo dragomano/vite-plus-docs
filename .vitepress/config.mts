@@ -61,6 +61,7 @@ const guideSidebar = [
           { text: 'Кэш GitHub Actions', link: '/guide/github-actions-cache' },
         ],
       },
+      { text: 'Разработка плагинов', link: '/guide/writing-plugins' },
       {
         text: 'Запуск бинарных файлов',
         items: [
